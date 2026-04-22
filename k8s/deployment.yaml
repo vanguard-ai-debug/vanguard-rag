@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis-rag-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aegis-rag-backend
+  template:
+    metadata:
+      labels:
+        app: aegis-rag-backend
+    spec:
+      containers:
+      - name: backend
+        image: registry.example.com/aegis-rag/backend:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DOCREADER_ADDR
+          value: "aegis-docreader:50051"
+        - name: MCP_SERVER_BASE_URL
+          value: "http://aegis-mcp-server:8000"
+        # 添加其他环境变量...
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aegis-rag-backend
+spec:
+  selector:
+    app: aegis-rag-backend
+  ports:
+  - port: 8080
+    targetPort: 8080
